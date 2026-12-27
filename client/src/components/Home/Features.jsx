@@ -1,8 +1,10 @@
 import { motion } from "framer-motion";
-import { FaFileExcel, FaChartBar, FaRobot, FaHistory } from "react-icons/fa";
+import { FaFileExcel, FaChartBar, FaRobot, FaHistory, FaChartLine, FaFilter } from "react-icons/fa";
 
 const features = [
   { icon: <FaFileExcel size={30} />, text: "Upload Excel files" },
+  { icon: <FaChartLine size={30} />, text: "Measure business KPIs" },
+  { icon: <FaFilter size={30} />, text: "Investigate conversion funnels" },
   { icon: <FaChartBar size={30} />, text: "Generate 2D/3D charts" },
   { icon: <FaRobot size={30} />, text: "AI-powered insights" },
   { icon: <FaHistory size={30} />, text: "See upload history" },

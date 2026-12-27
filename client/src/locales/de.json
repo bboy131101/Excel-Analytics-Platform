@@ -24,6 +24,7 @@
 
   "sidebar": {
     "dashboard": "Dashboard",
+    "businessAnalysis": "Geschäftsanalyse",
     "uploadExcel": "Excel hochladen",
     "analyzeData": "Daten analysieren",
     "history": "Verlauf",

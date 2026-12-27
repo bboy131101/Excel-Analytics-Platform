@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { useSelector } from "react-redux";
 
@@ -12,10 +12,8 @@ export const FileProvider = ({ children }) => {
   const [selectedFileId, setSelectedFileId] = useState("");
   const [fileData, setFileData] = useState(null);
 
-  // Fetch all files
-  useEffect(() => {
+  const fetchFiles = useCallback(async () => {
     if (!token) return;
-    const fetchFiles = async () => {
       try {
         const res = await axios.get(`${BASE_URL}/api/files`, {
           headers: { Authorization: `Bearer ${token}` },
@@ -24,9 +22,11 @@ export const FileProvider = ({ children }) => {
       } catch (err) {
         console.error("Failed to fetch files", err);
       }
-    };
-    fetchFiles();
   }, [token]);
+
+  useEffect(() => {
+    if (token) fetchFiles();
+  }, [token, fetchFiles]);
 
   // Fetch data for selected file
   useEffect(() => {
@@ -50,21 +50,6 @@ export const FileProvider = ({ children }) => {
     };
     fetchData();
   }, [selectedFileId, token]);
-
-  const fetchFiles = async () => {
-  try {
-    const res = await axios.get(`${BASE_URL}/api/files`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    setFiles(res.data);
-  } catch (err) {
-    console.error("Failed to fetch files", err);
-  }
-};
-
-useEffect(() => {
-  if (token) fetchFiles();
-}, [token]);
 
   return (
     <FileContext.Provider

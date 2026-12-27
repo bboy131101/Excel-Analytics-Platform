@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   FaFileExcel,
   FaChartBar,
+  FaChartLine,
   FaRobot,
   FaHistory,
   FaDownload,
@@ -60,6 +61,7 @@ function Sidebar() {
     { icon: <FaThLarge />, label: t("sidebar.dashboard"), path: "/dashboard" },
     { icon: <FaFileExcel />, label: t("sidebar.uploadExcel"), path: "/dashboard/upload" },
     { icon: <FaChartBar />, label: t("sidebar.analyzeData"), path: "/dashboard/analyze" },
+    { icon: <FaChartLine />, label: t("sidebar.businessAnalysis"), path: "/dashboard/business-analysis" },
     { icon: <FaHistory />, label: t("sidebar.history"), path: "/dashboard/history" },
     { icon: <FaRobot />, label: t("sidebar.aiInsights"), path: "/dashboard/ai-insights" },
     { icon: <FaComment />, label: t("sidebar.chatWithFile"), path: "/dashboard/chatwithfile" },
@@ -132,7 +134,7 @@ function Sidebar() {
         variants={sidebarVariants}
         initial="hidden"
         animate="visible"
-        className="hidden md:flex w-64 bg-[#00ACC1] text-white p-6 flex flex-col gap-6 shadow-lg rounded-tr-3xl rounded-br-3xl"
+        className="hidden md:flex w-64 shrink-0 bg-[#00ACC1] text-white p-6 flex flex-col gap-6 shadow-lg rounded-tr-3xl rounded-br-3xl"
       >
         <motion.div variants={itemVariants} className="flex items-center gap-3 mb-8">
           <img src="/logo.png" alt={t("sidebar.logoAlt")} className="w-10 h-10" />

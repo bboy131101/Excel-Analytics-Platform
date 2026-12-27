@@ -24,6 +24,7 @@
 
   "sidebar": {
     "dashboard": "Tableau de bord",
+    "businessAnalysis": "Analyse métier",
     "uploadExcel": "Télécharger Excel",
     "analyzeData": "Analyser les données",
     "history": "Historique",

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import ChartRenderer from "../useranalyze/ChartRenderer";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -80,6 +81,10 @@ function DashboardHome() {
         >
           {t("dashboard.welcomeMessage")}
         </motion.p>
+
+        <Link to="/dashboard/business-analysis" className="mb-6 inline-flex rounded-lg bg-[#007f91] px-4 py-3 text-sm font-semibold text-white hover:bg-[#006b78]">
+          {t("sidebar.businessAnalysis")}
+        </Link>
 
         {pinnedCharts.length > 0 && (
           <motion.div variants={fadeUp} custom={3} className="mt-4">

@@ -22,6 +22,7 @@ import AdminManageUsers from "./components/Admin/AdminManageUsers";
 import AdminManageFiles from "./components/Admin/AdminManageFiles";
 import AdminSettings from "./components/Admin/AdminSettings";
 import ChatWithFile from "./components/Dashboard/ChatWithFile";
+import BusinessAnalysis from "./components/businessAnalysis/BusinessAnalysis";
 
 function App() {
   const dispatch = useDispatch();
@@ -43,6 +44,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/business-analysis" element={<BusinessAnalysis demoOnly />} />
 
         {/* Normal User Dashboard with Nested Routes */}
         <Route
@@ -56,6 +58,7 @@ function App() {
           <Route index element={<DashboardHome />} />
           <Route path="upload" element={<Upload />} />
           <Route path="analyze" element={<Analyze />} />
+          <Route path="business-analysis" element={<BusinessAnalysis />} />
           <Route path="history" element={<History />} />
           <Route path="ai-insights" element={<AIInsights />} />
           <Route path="settings" element={<Settings />} />
