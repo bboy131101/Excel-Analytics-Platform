@@ -177,7 +177,7 @@ function Upload() {
           />
 
           {message.startsWith("✅") && (
-            <><UploadButtons
+            <UploadButtons
               custom={0.6}
               initial="hidden"
               animate="visible"
@@ -185,9 +185,6 @@ function Upload() {
               onAnalyze={() => navigate("/dashboard/analyze")}
               onUpload={handleUploadToServer}
             />
-            <button type="button" onClick={() => navigate("/dashboard/business-analysis")} className="mt-3 w-full rounded-lg bg-white py-2 font-semibold text-[#007f91] border border-[#00ACC1]">
-              {t("sidebar.businessAnalysis")}
-            </button></>
           )}
         </motion.form>
       </motion.div>

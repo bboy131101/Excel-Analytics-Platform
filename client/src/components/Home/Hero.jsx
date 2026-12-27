@@ -11,20 +11,14 @@ const Hero = () => {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          <h2 className="text-4xl font-bold text-[#2E3C43] outfit">From Excel data to better business decisions</h2>
+          <h2 className="text-4xl font-bold text-[#2E3C43] outfit">Welcome to SheetSense</h2>
           <p className="text-[#546E7A] text-lg outfit">
-            SheetSense helps product and business teams measure KPIs, investigate conversion funnels, compare segments and communicate decisions. Upload your workbook or explore the product growth case study.
+            Upload Excel files, analyze your data with 2D/3D charts, gain insights and download reports — all in one smart platform.
           </p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              to="/business-analysis"
-              className="bg-[#007f91] text-white px-6 py-2 rounded hover:bg-[#006a78] transition font-semibold"
-            >
-              Explore analyst demo
-            </Link>
+          <div className="flex space-x-4">
             <Link
               to="/login"
-              className="bg-white text-[#007f91] px-6 py-2 rounded hover:bg-[#f0f4f8] transition"
+              className="bg-[#00ACC1] text-white px-6 py-2 rounded hover:bg-[#0097A7] transition"
             >
               Login
             </Link>

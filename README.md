@@ -1,18 +1,7 @@
-# 🧠 Sheet Sense – Product & Business Analytics Platform
+# 🧠 Sheet Sense – Excel Analysis Platform  
 
-Sheet Sense is an Excel-based decision-support platform built with the **MERN stack**. Product managers, business analysts and growth teams can convert spreadsheet data into defined KPIs, track targets, compare segments, investigate conversion funnels and communicate the evidence behind decisions.
-
-The platform also supports interactive 2D/3D charts, AI-assisted analysis and natural-language questions about a dataset.
-
-## Product / business analyst case study
-
-- **Business question:** Where should a fictional subscription product investigate growth friction to improve visit-to-sign-up conversion while monitoring margin and paid conversion?
-- **Stakeholders:** Product managers, growth marketing, business analysts and leadership.
-- **Analyst workspace:** Field mapping, monthly/segment filters, weighted KPI calculation, target gaps, conversion funnel, data quality checks and downloadable decision brief.
-- **Portfolio demo:** Open `/business-analysis` for an interactive example using 18 synthetic monthly channel records. The sample Excel workbook is downloadable from the workspace. Signed-in users can select their own local or saved workbook under Business Analysis.
-- **Evidence:** The sample achieves 14.73% sign-up conversion versus a 16% illustrative target. Referral converts at 24.50%, while paid search converts at 10.22%. Investigate acquisition mix and sign-up friction before proposing an experiment.
-
-[Read the product case study, KPI definitions, requirements and acceptance criteria](docs/product-business-analyst-case-study.md).
+An **AI-powered Excel Analysis Platform** built with the **MERN stack** that empowers users to upload, visualize, and analyze Excel data effortlessly.  
+Sheet Sense automates chart generation, provides AI-driven insights, supports multilingual interactions, and enables natural language conversations with datasets — all within a secure and interactive web platform.
 
 ---
 
@@ -75,11 +64,6 @@ It:
 ## ✨ Features
 
 ### 👤 User Features
-- **Business Analysis Workspace**
-  - Map spreadsheet columns to product and business metrics and filter by period or segment
-  - Review weighted revenue, margin, sign-up conversion, paid conversion, funnel drop-off and target performance
-  - Export a stakeholder decision brief based on calculated results
-  - Try synthetic data without signing in or analyze your own workbook after signing in
 - **Authentication System**
   - Register/Login with role-based redirection (User/Admin)
 - **Excel Upload**
@@ -142,7 +126,7 @@ It:
 
 ```
 SheetSense/
-├── server/                 # Node.js + Express server
+├── backend/                # Node.js + Express server
 │   ├── config/             # DB, JWT, AI, Email
 │   ├── controllers/        # Core logic for users, files, and AI insights
 │   ├── middleware/         # Authentication & file upload
@@ -165,10 +149,10 @@ SheetSense/
 ### 🧭 User Workflow
 1. Login/Register  
 2. Upload Excel file → Choose **local** or **cloud** storage  
-3. Open Business Analysis → Confirm column mappings, data quality, KPI and target
-4. Compare trends, conversion stages and business segments → Export a decision brief
-5. Analyze data → Select X/Y axes & chart type, or use AI-assisted insights and dataset chat
-6. Manage history and settings
+3. Analyze data → Select X/Y axes & chart type  
+4. View AI insights and anomalies  
+5. Chat with the dataset for interactive Q&A  
+6. Manage history and settings  
 
 ### ⚙️ Admin Workflow
 1. Login as Admin  
@@ -181,7 +165,11 @@ SheetSense/
 
 ## 🔐 Data Privacy & AI Integration
 
-Sheet Sense supports local browser analysis and server-backed storage. The Business Analysis workspace calculates metrics in the browser and works without an AI service. JWT authenticates server routes. AI-assisted workflows require provider configuration and may transmit selected data to their providers, so review the data before using those features.
+Sheet Sense ensures complete user control and transparency:
+- **Dual Storage Model:** Choose local browser analysis or cloud storage  
+- **End-to-End Encryption:** JWT + crypto-js secure all data  
+- **AI Consent:** User confirmation before sending data to AI APIs  
+- **Secure Backend Routing:** Sanitized AI payloads via Express  
 
 ---
 
@@ -189,27 +177,27 @@ Sheet Sense supports local browser analysis and server-backed storage. The Busin
 
 ### 1️⃣ Clone the repository
 ```bash
-git clone https://github.com/bboy131101/Excel-Analytics-Platform.git
-cd Excel-Analytics-Platform
+git clone https://github.com/Jeet-115/sheetsense.git
+cd sheetsense
 ```
 
 ### 2️⃣ Install dependencies
 **Backend**
 ```bash
-cd server
-npm ci
+cd backend
+npm install
 ```
 **Frontend**
 ```bash
 cd ../client
-npm ci
+npm install
 ```
 
 ### 3️⃣ Run the project
 **Backend**
 ```bash
-cd server
-npm start
+cd backend
+npm run dev
 ```
 **Frontend**
 ```bash
@@ -221,7 +209,7 @@ npm run dev
 
 ## 🔑 Environment Variables
 
-### Backend (`/server/.env`)
+### Backend (`/backend/.env`)
 ```env
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
@@ -245,8 +233,6 @@ GOOGLE_APPLICATION_CREDENTIALS=
 VITE_API_BASE_URL=http://localhost:5000
 VITE_CLIENT_URL=http://localhost:5173
 ```
-
-The public product growth demo itself runs in the frontend with synthetic data and requires no database or AI credentials. The authenticated spreadsheet workflows require the backend and MongoDB. To verify the KPI calculations, run `node --test src/components/businessAnalysis/metrics.test.js` from `client/`.
 
 ---
 

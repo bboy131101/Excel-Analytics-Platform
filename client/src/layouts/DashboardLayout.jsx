@@ -13,9 +13,9 @@ function DashboardLayout() {
       transition={{ duration: 1 }}
     >
       <Sidebar />
-      <div className="flex-1 min-w-0 p-3 sm:p-6 lg:p-8">
+      <div className="flex-1 p-8">
         <Topbar />
-        <div className="bg-white p-3 sm:p-6 rounded-xl shadow-lg min-h-[300px] outfit">
+        <div className="bg-white p-6 rounded-xl shadow-lg min-h-[300px] outfit">
           <Outlet />
         </div>
       </div>

@@ -24,7 +24,6 @@
 
   "sidebar": {
     "dashboard": "Panel",
-    "businessAnalysis": "Análisis de negocio",
     "uploadExcel": "Subir Excel",
     "analyzeData": "Analizar datos",
     "history": "Historial",
