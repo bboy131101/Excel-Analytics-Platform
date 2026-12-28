@@ -46,6 +46,50 @@
     "analyzeWithoutSaving": "Analizar sin guardar",
     "uploadToServer": "Subir al servidor"
   },
+  "analysisTools": {
+    "statisticsTitle": "Estadísticas de columna",
+    "statisticsNote": "Los cálculos usan todos los valores numéricos válidos de la columna de Excel seleccionada.",
+    "statisticsColumn": "Columna de estadísticas",
+    "followAxis": "Seguir el eje seleccionado ({{column}})",
+    "noNumericColumn": "Esta hoja no contiene una columna numérica.",
+    "stdDevNote": "Desviación estándar poblacional. Se excluyen los valores vacíos o no numéricos.",
+    "aggregation": "Agrupar valores por el eje X",
+    "aggregationNote": "Se aplica a gráficos 2D por categorías. El recuento incluye valores numéricos válidos. Histogramas, gráficos de dispersión, burbujas y 3D usan valores originales.",
+    "histogramBins": "Intervalos del histograma",
+    "histogramNote": "Distribución de {{column}}. Seleccione el eje Y, o X si Y está vacío.",
+    "frequency": "Frecuencia",
+    "blank": "(Vacío)",
+    "noHistogramData": "No hay valores numéricos en {{column}} para el histograma.",
+    "numericAxesRequired": "Este gráfico requiere valores numéricos X e Y en las mismas filas.",
+    "noNumericValues": "No hay valores numéricos en {{column}}.",
+    "positiveValuesRequired": "Este gráfico requiere valores no negativos y al menos uno positivo.",
+    "chooseHistogramAxis": "Elija un eje Y o X numérico.",
+    "chooseBothAxes": "Seleccione los ejes X e Y.",
+    "compareCharts": "Comparar gráficos",
+    "compareNote": "Elija los tipos de gráficos que desea mostrar juntos con el mismo libro y ejes.",
+    "selectAll": "Seleccionar todo",
+    "clearSelection": "Borrar selección",
+    "selectCharts": "Seleccione al menos un gráfico.",
+    "metrics": {
+      "count": "Recuento",
+      "missing": "Vacío / no numérico",
+      "sum": "Suma",
+      "average": "Media",
+      "median": "Mediana",
+      "min": "Mínimo",
+      "max": "Máximo",
+      "range": "Rango",
+      "stdDev": "Desviación estándar"
+    },
+    "aggregationModes": {
+      "none": "Valores originales",
+      "sum": "Suma",
+      "average": "Media",
+      "count": "Recuento",
+      "min": "Mínimo",
+      "max": "Máximo"
+    }
+  },
   "analyze": {
     "title": "Analiza tus datos",
     "chart": "Gráfico",
@@ -81,7 +125,8 @@
       "scatter": "Dispersión",
       "bubble": "Burbuja",
       "funnel": "Embudo",
-      "waterfall": "Cascada"
+      "waterfall": "Cascada",
+      "histogram": "Histograma"
     }
   },
   "loading": "Cargando...",

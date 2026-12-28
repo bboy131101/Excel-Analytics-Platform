@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { useSelector } from "react-redux";
 
@@ -12,59 +12,45 @@ export const FileProvider = ({ children }) => {
   const [selectedFileId, setSelectedFileId] = useState("");
   const [fileData, setFileData] = useState(null);
 
-  // Fetch all files
-  useEffect(() => {
+  const fetchFiles = useCallback(async () => {
     if (!token) return;
-    const fetchFiles = async () => {
-      try {
-        const res = await axios.get(`${BASE_URL}/api/files`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        setFiles(res.data);
-      } catch (err) {
-        console.error("Failed to fetch files", err);
-      }
-    };
-    fetchFiles();
+    try {
+      const res = await axios.get(`${BASE_URL}/api/files`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setFiles(res.data);
+    } catch (err) {
+      console.error("Failed to fetch files", err);
+    }
   }, [token]);
+
+  useEffect(() => {
+    if (token) fetchFiles();
+  }, [token, fetchFiles]);
 
   // Fetch data for selected file
   useEffect(() => {
-    if (!selectedFileId) {
+    if (!selectedFileId || !token) {
       setFileData(null);
       return;
     }
-    else if (selectedFileId === "local") {
-      selectedFileId === "local";
-      return;
-    }
+    if (selectedFileId === "local") return;
+    const controller = new AbortController();
+    setFileData(null);
     const fetchData = async () => {
       try {
         const res = await axios.get(`${BASE_URL}/api/files/${selectedFileId}`, {
           headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
         });
         setFileData(res.data);
       } catch (err) {
-        console.error("Failed to fetch file data", err);
+        if (!axios.isCancel(err)) console.error("Failed to fetch file data", err);
       }
     };
     fetchData();
+    return () => controller.abort();
   }, [selectedFileId, token]);
-
-  const fetchFiles = async () => {
-  try {
-    const res = await axios.get(`${BASE_URL}/api/files`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    setFiles(res.data);
-  } catch (err) {
-    console.error("Failed to fetch files", err);
-  }
-};
-
-useEffect(() => {
-  if (token) fetchFiles();
-}, [token]);
 
   return (
     <FileContext.Provider

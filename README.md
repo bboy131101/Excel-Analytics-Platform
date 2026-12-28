@@ -70,6 +70,10 @@ It:
   - Upload files and choose between **local** (temporary) or **database** (persistent) analysis
 - **Data Analysis**
   - Select X/Y axes, generate 2D or 3D charts (Bar, Pie, Funnel, Surface, etc.)
+  - Choose multiple chart types to display together from one Excel file using the selected axes
+  - Generate histograms with adjustable bin counts to visualize the distribution of a numeric column
+  - View column statistics: numeric count, missing/non-numeric count, sum, average, median, minimum, maximum, range and population standard deviation
+  - Group category-based 2D charts by the X axis using sum, average, count of numeric values, minimum or maximum
   - Receive **AI chart recommendations**
 - **AI Insights**
   - Auto-detect trends and anomalies  

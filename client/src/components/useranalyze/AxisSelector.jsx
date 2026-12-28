@@ -4,10 +4,11 @@ function AxisSelector({ headers, xAxis, yAxis, setXAxis, setYAxis }) {
   const { t } = useTranslation();
 
   return (
-    <div className="grid grid-cols-2 gap-4 mb-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
       <div>
-        <label className="block mb-2 font-medium">{t("analyze.xAxis")}:</label>
+        <label htmlFor="analysis-x-axis" className="block mb-2 font-medium">{t("analyze.xAxis")}:</label>
         <select
+          id="analysis-x-axis"
           value={xAxis}
           onChange={(e) => setXAxis(e.target.value)}
           className="w-full border px-3 py-2 rounded"
@@ -21,8 +22,9 @@ function AxisSelector({ headers, xAxis, yAxis, setXAxis, setYAxis }) {
         </select>
       </div>
       <div>
-        <label className="block mb-2 font-medium">{t("analyze.yAxis")}:</label>
+        <label htmlFor="analysis-y-axis" className="block mb-2 font-medium">{t("analyze.yAxis")}:</label>
         <select
+          id="analysis-y-axis"
           value={yAxis}
           onChange={(e) => setYAxis(e.target.value)}
           className="w-full border px-3 py-2 rounded"

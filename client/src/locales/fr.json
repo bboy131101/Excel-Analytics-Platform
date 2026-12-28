@@ -46,6 +46,50 @@
     "analyzeWithoutSaving": "Analyser sans enregistrer",
     "uploadToServer": "Télécharger sur le serveur"
   },
+  "analysisTools": {
+    "statisticsTitle": "Statistiques de colonne",
+    "statisticsNote": "Les calculs utilisent toutes les valeurs numériques valides de la colonne Excel sélectionnée.",
+    "statisticsColumn": "Colonne statistique",
+    "followAxis": "Suivre l’axe sélectionné ({{column}})",
+    "noNumericColumn": "Cette feuille ne contient aucune colonne numérique.",
+    "stdDevNote": "Écart-type de population. Les valeurs vides ou non numériques sont exclues.",
+    "aggregation": "Regrouper les valeurs par axe X",
+    "aggregationNote": "S’applique aux graphiques 2D par catégories. Le nombre compte les valeurs numériques valides. Histogrammes, nuages de points, bulles et graphiques 3D utilisent les valeurs brutes.",
+    "histogramBins": "Classes de l’histogramme",
+    "histogramNote": "Distribution de {{column}}. Sélectionnez Y ou X si Y est vide.",
+    "frequency": "Fréquence",
+    "blank": "(Vide)",
+    "noHistogramData": "Aucune valeur numérique dans {{column}} pour un histogramme.",
+    "numericAxesRequired": "Ce graphique nécessite des valeurs X et Y numériques sur les mêmes lignes.",
+    "noNumericValues": "Aucune valeur numérique dans {{column}}.",
+    "positiveValuesRequired": "Ce graphique nécessite des valeurs non négatives et au moins une valeur positive.",
+    "chooseHistogramAxis": "Choisissez un axe Y ou X numérique.",
+    "chooseBothAxes": "Choisissez les axes X et Y.",
+    "compareCharts": "Comparer les graphiques",
+    "compareNote": "Choisissez les graphiques à afficher ensemble avec le même classeur et les mêmes axes.",
+    "selectAll": "Tout sélectionner",
+    "clearSelection": "Effacer la sélection",
+    "selectCharts": "Sélectionnez au moins un graphique.",
+    "metrics": {
+      "count": "Nombre",
+      "missing": "Vide / non numérique",
+      "sum": "Somme",
+      "average": "Moyenne",
+      "median": "Médiane",
+      "min": "Minimum",
+      "max": "Maximum",
+      "range": "Étendue",
+      "stdDev": "Écart-type"
+    },
+    "aggregationModes": {
+      "none": "Valeurs brutes",
+      "sum": "Somme",
+      "average": "Moyenne",
+      "count": "Nombre",
+      "min": "Minimum",
+      "max": "Maximum"
+    }
+  },
   "analyze": {
     "title": "Analysez vos données",
     "chart": "Graphique",
@@ -81,7 +125,8 @@
       "scatter": "Nuage de points",
       "bubble": "Bulles",
       "funnel": "Entonnoir",
-      "waterfall": "Cascade"
+      "waterfall": "Cascade",
+      "histogram": "Histogramme"
     }
   },
   "loading": "Chargement...",

@@ -46,6 +46,50 @@
     "analyzeWithoutSaving": "Ohne Speichern analysieren",
     "uploadToServer": "Auf Server hochladen"
   },
+  "analysisTools": {
+    "statisticsTitle": "Spaltenstatistik",
+    "statisticsNote": "Berechnung mit allen gültigen Zahlen der ausgewählten Excel-Spalte.",
+    "statisticsColumn": "Statistikspalte",
+    "followAxis": "Ausgewählter Achse folgen ({{column}})",
+    "noNumericColumn": "Dieses Arbeitsblatt enthält keine numerische Spalte.",
+    "stdDevNote": "Standardabweichung der Grundgesamtheit. Leere und nichtnumerische Werte werden ausgeschlossen.",
+    "aggregation": "Werte nach X-Achse gruppieren",
+    "aggregationNote": "Gilt für kategoriebasierte 2D-Diagramme. Anzahl zählt gültige Zahlen. Histogramme, Streu-, Blasen- und 3D-Diagramme verwenden Rohwerte.",
+    "histogramBins": "Histogramm-Intervalle",
+    "histogramNote": "Verteilung von {{column}}. Wählen Sie die Y-Achse oder X, wenn Y leer ist.",
+    "frequency": "Häufigkeit",
+    "blank": "(Leer)",
+    "noHistogramData": "In {{column}} wurden keine numerischen Werte für ein Histogramm gefunden.",
+    "numericAxesRequired": "Dieses Diagramm benötigt numerische X- und Y-Werte in denselben Zeilen.",
+    "noNumericValues": "In {{column}} wurden keine numerischen Werte gefunden.",
+    "positiveValuesRequired": "Dieses Diagramm benötigt nichtnegative Werte und mindestens einen positiven Wert.",
+    "chooseHistogramAxis": "Wählen Sie eine numerische Y- oder X-Achse.",
+    "chooseBothAxes": "Wählen Sie beide Achsen.",
+    "compareCharts": "Diagramme vergleichen",
+    "compareNote": "Wählen Sie Diagrammtypen aus, die gemeinsam mit derselben Arbeitsmappe und denselben Achsen angezeigt werden.",
+    "selectAll": "Alle auswählen",
+    "clearSelection": "Auswahl löschen",
+    "selectCharts": "Wählen Sie mindestens ein Diagramm.",
+    "metrics": {
+      "count": "Anzahl",
+      "missing": "Leer / nichtnumerisch",
+      "sum": "Summe",
+      "average": "Mittelwert",
+      "median": "Median",
+      "min": "Minimum",
+      "max": "Maximum",
+      "range": "Spannweite",
+      "stdDev": "Standardabweichung"
+    },
+    "aggregationModes": {
+      "none": "Rohwerte",
+      "sum": "Summe",
+      "average": "Mittelwert",
+      "count": "Anzahl",
+      "min": "Minimum",
+      "max": "Maximum"
+    }
+  },
   "analyze": {
     "title": "Analysieren Sie Ihre Daten",
     "chart": "Diagramm",
@@ -81,7 +125,8 @@
       "scatter": "Punkte",
       "bubble": "Blase",
       "funnel": "Trichter",
-      "waterfall": "Wasserfall"
+      "waterfall": "Wasserfall",
+      "histogram": "Histogramm"
     }
   },
   "loading": "Lädt...",

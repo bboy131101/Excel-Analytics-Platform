@@ -1,5 +1,5 @@
 import { useSelector } from "react-redux";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useTranslation } from "react-i18next";
@@ -57,7 +57,7 @@ function DashboardHome() {
 
   return (
     <AnimatePresence mode="wait">
-      <motion.div
+      <Motion.div
         key={i18n.language} // triggers re-animation when language changes
         initial="hidden"
         animate="visible"
@@ -65,24 +65,24 @@ function DashboardHome() {
         variants={fadeUp}
         className="p-4 sm:p-6 md:p-8 bg-white/80 rounded-2xl shadow-md w-full"
       >
-        <motion.h1
+        <Motion.h1
           className="text-xl sm:text-2xl md:text-3xl font-semibold text-[#2E3C43] mb-4 outfit"
           variants={fadeUp}
           custom={1}
         >
           {t("welcome", { name: user?.name })}
-        </motion.h1>
+        </Motion.h1>
 
-        <motion.p
+        <Motion.p
           className="text-sm sm:text-base md:text-lg text-[#546E7A] mb-6"
           variants={fadeUp}
           custom={2}
         >
           {t("dashboard.welcomeMessage")}
-        </motion.p>
+        </Motion.p>
 
         {pinnedCharts.length > 0 && (
-          <motion.div variants={fadeUp} custom={3} className="mt-4">
+          <Motion.div variants={fadeUp} custom={3} className="mt-4">
             <h2 className="text-lg font-semibold text-gray-700 mb-2">
               📌 {t("dashboard.pinnedCharts")}
             </h2>
@@ -111,12 +111,22 @@ function DashboardHome() {
                     })}
                   </p>
 
+                  {chart.type === "histogram" && (
+                    <p className="text-sm text-gray-500 mb-2">{t("analysisTools.histogramBins")}: {chart.config?.histogramBins ?? 10}</p>
+                  )}
+
+                  {chart.config?.aggregation && chart.config.aggregation !== "none" && !["histogram", "scatter", "bubble"].includes(chart.type) && (
+                    <p className="text-sm text-gray-500 mb-2">{t("analysisTools.aggregation")}: {t(`analysisTools.aggregationModes.${chart.config.aggregation}`)}</p>
+                  )}
+
                   <div className="bg-white mt-2">
                     <ChartRenderer
                       fileData={chart.data}
                       xAxis={chart.config?.xAxis}
                       yAxis={chart.config?.yAxis}
                       chartType={chart.type}
+                      aggregation={chart.config?.aggregation}
+                      histogramBins={chart.config?.histogramBins}
                       isSmall
                     />
                   </div>
@@ -131,9 +141,9 @@ function DashboardHome() {
                 </div>
               ))}
             </div>
-          </motion.div>
+          </Motion.div>
         )}
-      </motion.div>
+      </Motion.div>
     </AnimatePresence>
   );
 }

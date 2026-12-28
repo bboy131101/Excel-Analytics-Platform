@@ -1,14 +1,14 @@
 import FileSelector from "../useranalyze/FileSelector";
 import AxisSelector from "../useranalyze/AxisSelector";
 import ChartTypeSelector from "../useranalyze/ChartTypeSelector";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 
 export default function FileAndAxisSelectors({
   files,
   selectedFileId,
   setSelectedFileId,
-  localFile,
   fileData,
+  headers,
   xAxis,
   yAxis,
   setXAxis,
@@ -19,33 +19,32 @@ export default function FileAndAxisSelectors({
 }) {
   return (
     <>
-      <motion.div variants={fadeUp} custom={0.2}>
+      <Motion.div variants={fadeUp} custom={0.2}>
         <FileSelector
           files={files}
           selectedFileId={selectedFileId}
           setSelectedFileId={setSelectedFileId}
-          isLocal={!!localFile}
         />
-      </motion.div>
+      </Motion.div>
 
       {fileData && (
         <>
-          <motion.div variants={fadeUp} custom={0.3}>
+          <Motion.div variants={fadeUp} custom={0.3}>
             <AxisSelector
-              headers={fileData.headers}
+              headers={headers}
               xAxis={xAxis}
               yAxis={yAxis}
               setXAxis={setXAxis}
               setYAxis={setYAxis}
             />
-          </motion.div>
+          </Motion.div>
 
-          <motion.div variants={fadeUp} custom={0.4}>
+          <Motion.div variants={fadeUp} custom={0.4}>
             <ChartTypeSelector
               chartType={chartType}
               setChartType={setChartType}
             />
-          </motion.div>
+          </Motion.div>
         </>
       )}
     </>

@@ -1,208 +1,105 @@
-import {
-  Bar,
-  Line,
-  Pie,
-  Doughnut,
-  Radar,
-  PolarArea,
-  Scatter,
-  Bubble,
-} from "react-chartjs-2";
+import { Bar, Line, Pie, Doughnut, Radar, PolarArea, Scatter, Bubble } from "react-chartjs-2";
+import { useTranslation } from "react-i18next";
+import { canChooseChart, categoricalSeries, getNumericValues, makeHistogram, numericPairs } from "./chartData";
+import "./chartjs-setup";
 
-function ChartRenderer({ fileData, xAxis, yAxis, chartType, isSmall = false }) {
-  if (!fileData || !xAxis || !yAxis || chartType === "none") return null;
+const colors = ["#42A5F5", "#00ACC1", "#7986CB", "#FFA726", "#66BB6A", "#AB47BC", "#EF5350", "#90A4AE"];
 
-  const canRenderChart = (chartType, xAxis, yAxis) => {
-    if (chartType === "none") return true;
-    if (!xAxis || !yAxis) return false;
-    if (
-      (chartType === "pie" || chartType === "doughnut") &&
-      yAxis !== "numeric"
-    ) {
-      return false;
-    }
-    return true;
-  };
+function ChartRenderer({ fileData, xAxis, yAxis, chartType, aggregation = "none", histogramBins = 10, isSmall = false }) {
+  const { t, i18n } = useTranslation();
+  const type = chartType === "polarArea" ? "polar" : chartType;
+  if (!fileData || !canChooseChart(type, xAxis, yAxis)) return null;
+  const rows = fileData.data || [];
 
-  const labels = fileData.data.map((row) => row[xAxis]);
-  const values = fileData.data.map((row) => row[yAxis]);
-
-  const data = {
-    labels,
-    datasets: [
-      {
-        label: `${yAxis} by ${xAxis}`,
-        data: values,
-        backgroundColor: "#42A5F5",
-        borderColor: "#1E88E5",
-        borderWidth: 2,
-        fill: chartType === "area" || chartType === "line",
-      },
-    ],
-  };
-
+  const chartWrapper = (chartComponent) => (
+    <div className={`${isSmall ? "h-[230px] sm:h-[260px]" : "h-[300px] sm:h-[350px] lg:h-[420px]"} relative w-full min-w-0`}>
+      {chartComponent}
+    </div>
+  );
+  const empty = (message) => <p className="rounded bg-gray-50 p-4 text-sm text-gray-600" role="status">{message}</p>;
   const options = {
     responsive: true,
     maintainAspectRatio: false,
-    plugins: {
-      legend: { position: "top" },
-    },
+    plugins: { legend: { position: "top" } },
   };
 
-  if (!canRenderChart(chartType, xAxis, yAxis)) {
-    return (
-      <div className="text-gray-500">
-        {`Cannot render a ${chartType} chart with the selected axes. Please choose a different chart type or axes.`}
-      </div>
-    );
+  if (type === "histogram") {
+    const column = yAxis || xAxis;
+    const values = getNumericValues(rows, column);
+    if (!values.length) return empty(t("analysisTools.noHistogramData", { column }));
+    const bins = makeHistogram(values, histogramBins);
+    const format = new Intl.NumberFormat(i18n.language, { maximumSignificantDigits: 8 });
+    const labels = bins.map(({ start, end }, index) => start === end ? format.format(start) : `[${format.format(start)}, ${format.format(end)}${index === bins.length - 1 ? "]" : ")"}`);
+    return chartWrapper(<Bar data={{ labels, datasets: [{
+      label: t("analysisTools.frequency"), data: bins.map((bin) => bin.count), backgroundColor: "#26A69A",
+      borderColor: "#00796B", borderWidth: 1, categoryPercentage: 1, barPercentage: 1,
+    }] }} options={{ ...options, scales: {
+      x: { title: { display: true, text: column } },
+      y: { beginAtZero: true, title: { display: true, text: t("analysisTools.frequency") }, ticks: { precision: 0 } },
+    } }} />);
   }
 
-  const chartWrapper = (chartComponent) => (
-    <div className="w-full max-w-full overflow-x-auto">
-      <div
-        className={`${
-          isSmall
-            ? "w-[200px] h-[150px] md:w-[300px] md:h-[200px]"
-            : "w-[200px] md:w-[450px] lg:w-[800px] h-[300px] sm:h-[350px] md:h-[400px] lg:h-[500px]"
-        }`}
-      >
-        {chartComponent}
-      </div>
-    </div>
-  );
+  if (type === "scatter" || type === "bubble") {
+    const points = numericPairs(rows, xAxis, yAxis);
+    if (!points.length) return empty(t("analysisTools.numericAxesRequired"));
+    const data = { datasets: [{
+      label: `${yAxis} vs ${xAxis}`,
+      data: type === "bubble" ? points.map((point) => ({ ...point, r: 5 })) : points,
+      backgroundColor: "#42A5F5", borderColor: "#1E88E5",
+    }] };
+    const xyOptions = { ...options, scales: {
+      x: { title: { display: true, text: xAxis } },
+      y: { title: { display: true, text: yAxis } },
+    } };
+    return chartWrapper(type === "bubble" ? <Bubble data={data} options={xyOptions} /> : <Scatter data={data} options={xyOptions} />);
+  }
 
-  switch (chartType) {
-    case "bar":
-      return chartWrapper(<Bar data={data} options={options} />);
-    case "line":
-      return chartWrapper(<Line data={data} options={options} />);
-    case "area":
-      return chartWrapper(
-        <Line
-          data={data}
-          options={{
-            ...options,
-            elements: { line: { tension: 0.4 }, point: { radius: 3 } },
-          }}
-        />
-      );
-    case "pie":
-      return chartWrapper(<Pie data={data} options={options} />);
-    case "doughnut":
-      return chartWrapper(<Doughnut data={data} options={options} />);
-    case "polar":
-      return chartWrapper(<PolarArea data={data} options={options} />);
-    case "radar":
-      return chartWrapper(<Radar data={data} options={options} />);
-    case "scatter":
-      return chartWrapper(
-        <Scatter
-          data={{
-            datasets: [
-              {
-                label: `${yAxis} vs ${xAxis}`,
-                data: fileData.data.map((row) => ({
-                  x: row[xAxis],
-                  y: row[yAxis],
-                })),
-                backgroundColor: "#42A5F5",
-                borderColor: "#1E88E5",
-              },
-            ],
-          }}
-          options={options}
-        />
-      );
-    case "bubble":
-      return chartWrapper(
-        <Bubble
-          data={{
-            datasets: [
-              {
-                label: `${yAxis} vs ${xAxis}`,
-                data: fileData.data.map((row) => ({
-                  x: row[xAxis],
-                  y: row[yAxis],
-                  r: 5,
-                })),
-                backgroundColor: "#42A5F5",
-                borderColor: "#1E88E5",
-              },
-            ],
-          }}
-          options={options}
-        />
-      );
-    case "funnel":
-      return chartWrapper(
-        <Bar
-          data={{
-            labels: labels,
-            datasets: [
-              {
-                label: `${yAxis} by ${xAxis}`,
-                data: values,
-                funnel: { dynamicHeight: true },
-                backgroundColor: [
-                  "#42A5F5",
-                  "#64B5F6",
-                  "#90CAF9",
-                  "#BBDEFB",
-                  "#E3F2FD",
-                ],
-              },
-            ],
-          }}
-          options={{
-            responsive: true,
-            maintainAspectRatio: false,
-            indexAxis: "y",
-            plugins: { legend: { display: false } },
-          }}
-        />
-      );
-    case "waterfall":
-      const cumulative = [];
-      const deltas = [];
+  const { labels, values } = categoricalSeries(rows, xAxis, yAxis, aggregation, t("analysisTools.blank"));
+  const validValues = values.filter(Number.isFinite);
+  if (!validValues.length) return empty(t("analysisTools.noNumericValues", { column: yAxis }));
+  const isProportion = ["pie", "doughnut", "polar", "funnel"].includes(type);
+  if (isProportion && (validValues.some((value) => value < 0) || !validValues.some((value) => value > 0))) {
+    return empty(t("analysisTools.positiveValuesRequired"));
+  }
+
+  const label = aggregation === "none" ? `${yAxis} by ${xAxis}` : `${t(`analysisTools.aggregationModes.${aggregation}`)}: ${yAxis} by ${xAxis}`;
+  const data = { labels, datasets: [{
+    label, data: values,
+    backgroundColor: isProportion ? labels.map((_, index) => colors[index % colors.length]) : "#42A5F5",
+    borderColor: isProportion ? "#fff" : "#1E88E5",
+    borderWidth: isProportion ? 1 : 2,
+    fill: type === "area" || type === "line",
+  }] };
+  const valueAxis = aggregation === "none" ? yAxis : `${t(`analysisTools.aggregationModes.${aggregation}`)} (${yAxis})`;
+  const xyOptions = { ...options, scales: {
+    x: { title: { display: true, text: xAxis } },
+    y: { title: { display: true, text: valueAxis } },
+  } };
+
+  switch (type) {
+    case "line": return chartWrapper(<Line data={data} options={xyOptions} />);
+    case "area": return chartWrapper(<Line data={data} options={{ ...xyOptions, elements: { line: { tension: 0.4 }, point: { radius: 3 } } }} />);
+    case "pie": return chartWrapper(<Pie data={data} options={options} />);
+    case "doughnut": return chartWrapper(<Doughnut data={data} options={options} />);
+    case "polar": return chartWrapper(<PolarArea data={data} options={options} />);
+    case "radar": return chartWrapper(<Radar data={data} options={options} />);
+    case "funnel": return chartWrapper(<Bar data={data} options={{ ...options, indexAxis: "y", plugins: { legend: { display: false } }, scales: {
+      x: { title: { display: true, text: valueAxis } },
+      y: { title: { display: true, text: xAxis } },
+    } }} />);
+    case "waterfall": {
       let runningTotal = 0;
-      values.forEach((val) => {
-        cumulative.push(runningTotal);
-        deltas.push(val);
-        runningTotal += val;
+      const intervals = values.map((value) => {
+        if (value === null) return null;
+        const start = runningTotal;
+        runningTotal += value;
+        return [start, runningTotal];
       });
-
-      return chartWrapper(
-        <Bar
-          data={{
-            labels: labels,
-            datasets: [
-              {
-                label: "Base",
-                data: cumulative,
-                backgroundColor: "transparent",
-                stack: "stack1",
-              },
-              {
-                label: "Change",
-                data: deltas,
-                backgroundColor: "#42A5F5",
-                stack: "stack1",
-              },
-            ],
-          }}
-          options={{
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { stacked: true },
-              y: { stacked: true },
-            },
-          }}
-        />
-      );
-    default:
-      return chartWrapper(<Bar data={data} options={options} />);
+      return chartWrapper(<Bar data={{ labels, datasets: [{
+        label, data: intervals, backgroundColor: values.map((value) => value < 0 ? "#EF5350" : "#42A5F5"),
+      }] }} options={{ ...xyOptions, plugins: { legend: { display: false } } }} />);
+    }
+    default: return chartWrapper(<Bar data={data} options={xyOptions} />);
   }
 }
 

@@ -1,15 +1,16 @@
 import { useLocalFile } from "../../context/LocalFileContext";
 import { useTranslation } from "react-i18next";
 
-function FileSelector({ files, selectedFileId, setSelectedFileId, isLocal }) {
+function FileSelector({ files, selectedFileId, setSelectedFileId }) {
   const { t } = useTranslation();
   const { localFile } = useLocalFile();
 
   return (
     <div className="mb-6">
-      <label className="font-medium text-gray-700">{t("analyze.selectFile")}</label>
+      <label htmlFor="analysis-file" className="font-medium text-gray-700">{t("analyze.selectFile")}</label>
       <select
-        value={selectedFileId || (isLocal ? "local" : "")}
+        id="analysis-file"
+        value={selectedFileId || ""}
         onChange={(e) => setSelectedFileId(e.target.value)}
         className="w-full border mt-2 px-3 py-2 rounded"
       >

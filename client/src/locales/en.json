@@ -46,6 +46,50 @@
     "analyzeWithoutSaving": "Analyze without saving",
     "uploadToServer": "Upload to server"
   },
+  "analysisTools": {
+    "statisticsTitle": "Column statistics",
+    "statisticsNote": "Calculations use all valid numeric values in the selected Excel column.",
+    "statisticsColumn": "Statistics column",
+    "followAxis": "Follow selected axis ({{column}})",
+    "noNumericColumn": "This worksheet does not contain a numeric column.",
+    "stdDevNote": "Standard deviation is population standard deviation. Blank or non-numeric values are excluded.",
+    "aggregation": "Group values by X axis",
+    "aggregationNote": "Applies to category-based 2D charts. Count counts valid numeric values. Histograms, scatter, bubble and 3D charts use raw values.",
+    "histogramBins": "Histogram bins",
+    "histogramNote": "Distribution of {{column}}. Select the Y axis, or X when Y is empty.",
+    "frequency": "Frequency",
+    "blank": "(Blank)",
+    "noHistogramData": "No numeric values found in {{column}} for a histogram.",
+    "numericAxesRequired": "This chart needs numeric X and Y values on the same rows.",
+    "noNumericValues": "No numeric values found in {{column}}.",
+    "positiveValuesRequired": "This chart needs non-negative values and at least one positive value.",
+    "chooseHistogramAxis": "Choose a numeric Y axis or a numeric X axis.",
+    "chooseBothAxes": "Choose both X and Y axes.",
+    "compareCharts": "Compare charts",
+    "compareNote": "Choose any chart types to display together using the same workbook and axes.",
+    "selectAll": "Select all",
+    "clearSelection": "Clear selection",
+    "selectCharts": "Select at least one chart to compare.",
+    "metrics": {
+      "count": "Count",
+      "missing": "Blank / non-numeric",
+      "sum": "Sum",
+      "average": "Average",
+      "median": "Median",
+      "min": "Minimum",
+      "max": "Maximum",
+      "range": "Range",
+      "stdDev": "Std. deviation"
+    },
+    "aggregationModes": {
+      "none": "Raw values",
+      "sum": "Sum",
+      "average": "Average",
+      "count": "Count",
+      "min": "Minimum",
+      "max": "Maximum"
+    }
+  },
   "analyze": {
     "title": "Analyze Your Data",
     "chart": "Chart",
@@ -81,7 +125,8 @@
       "scatter": "Scatter",
       "bubble": "Bubble",
       "funnel": "Funnel",
-      "waterfall": "Waterfall"
+      "waterfall": "Waterfall",
+      "histogram": "Histogram"
     }
   },
   "loading": "Loading...",
