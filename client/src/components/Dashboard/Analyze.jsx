@@ -22,6 +22,8 @@ function Analyze() {
     fileData,
     setFileData,
     fetchFiles,
+    fileLoading,
+    fileError,
   } = useFilesContext();
 
   const [xAxis, setXAxis] = useState("");
@@ -30,7 +32,7 @@ function Analyze() {
   const [selected3DChartType, setSelected3DChartType] = useState("none");
   const chartRef = useRef();
   const canvasRef = useRef(null);
-  const { localFile } = useLocalFile();
+  const { localFile, localFileStorage } = useLocalFile();
   const [isSaved, setIsSaved] = useState(false);
   const isLocalFile = selectedFileId === "local";
   const [showAll2D, setShowAll2D] = useState(false);
@@ -62,12 +64,15 @@ function Analyze() {
 
   useEffect(() => {
     if (localFile) {
-      setFileData(localFile);
-      setSelectedFileId("local");
+      setSelectedFileId((current) => current || "local");
       resetAnalysis();
       setIsSaved(false);
     }
-  }, [localFile, resetAnalysis, setFileData, setSelectedFileId]);
+  }, [localFile, resetAnalysis, setSelectedFileId]);
+
+  useEffect(() => {
+    if (selectedFileId === "local" && localFile) setFileData(localFile);
+  }, [selectedFileId, localFile, setFileData]);
 
   useEffect(() => {
     if (!selectedFileId) {
@@ -121,8 +126,11 @@ function Analyze() {
         fadeUp={fadeInUp}
       />
 
-      {selectedFileId === "local" && (
+      {selectedFileId && !isLocalFile && !activeFile && (fileLoading ? <p role="status" className="text-gray-600 mb-4">{t("analysisTools.loadingWorkbook")}</p> : fileError ? <p role="alert" className="text-red-600 mb-4">{t("analysisTools.fileLoadError")}</p> : null)}
+
+      {selectedFileId === "local" && localFile && (
         <Motion.div variants={fadeInUp} custom={0.4}>
+          {localFileStorage === "memory" && <p className="mb-3 text-sm text-[#546E7A]">{t("analysisTools.memoryNotice")}</p>}
           <SaveToDashboardButton
             localFile={localFile}
             setFileData={setFileData}
@@ -136,8 +144,9 @@ function Analyze() {
 
       {activeFile && (
         <>
+          <p className="mb-3 text-sm font-medium text-[#546E7A]">{t("analysisTools.workbookSize", { rows: activeFile.data.length.toLocaleString(i18n.language), columns: headers.length })}</p>
           <ColumnStatistics key={selectedFileId} fileData={activeFile} xAxis={xAxis} yAxis={yAxis} />
-          <BestSuggestion fileData={activeFile} />
+          <BestSuggestion fileData={activeFile} localOnly={isLocalFile} />
 
           <Chart2DSection
             fileData={activeFile}

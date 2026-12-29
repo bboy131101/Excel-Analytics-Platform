@@ -2,7 +2,10 @@ import React from "react";
 import { motion } from "framer-motion";
 import { fadeInUp } from "../animations/fadeInUp";
 
-const FileModal = ({ content, onClose }) => (
+const FileModal = ({ content, onClose }) => {
+  const rows = content?.data || [];
+  const preview = { ...content, data: rows.slice(0, 100) };
+  return (
   <div className="fixed inset-0 backdrop-blur-3xl flex justify-center items-center z-50">
     <motion.div
       custom={0.4}
@@ -17,11 +20,13 @@ const FileModal = ({ content, onClose }) => (
           ✖
         </button>
       </div>
+      {rows.length > preview.data.length && <p className="text-sm text-gray-600 mb-3">Showing the first {preview.data.length} of {rows.length.toLocaleString()} rows. Download the workbook to view all rows.</p>}
       <pre className="text-sm whitespace-pre-wrap text-gray-700">
-        {JSON.stringify(content, null, 2)}
+        {JSON.stringify(preview, null, 2)}
       </pre>
     </motion.div>
   </div>
-);
+  );
+};
 
 export default FileModal;

@@ -3,6 +3,8 @@ import { FiX } from "react-icons/fi";
 
 export default function FileModal({ modalFile, onClose }) {
   if (!modalFile) return null;
+  const rows = modalFile.data || [];
+  const previewRows = rows.slice(0, 100);
 
   return (
     <motion.div
@@ -25,12 +27,13 @@ export default function FileModal({ modalFile, onClose }) {
           </button>
         </div>
         <div className="p-4 max-h-[60vh] overflow-auto text-sm">
+          {rows.length > previewRows.length && <p className="mb-3 text-gray-600">Showing the first {previewRows.length} of {rows.length.toLocaleString()} rows.</p>}
           <table className="min-w-full border">
             <thead className="bg-gray-100">
               <tr>{modalFile.headers.map((h) => <th key={h} className="p-1 border">{h}</th>)}</tr>
             </thead>
             <tbody>
-              {modalFile.data.map((row, i) => (
+              {previewRows.map((row, i) => (
                 <tr key={i} className={i % 2 ? "bg-gray-50" : ""}>
                   {modalFile.headers.map((h) => <td key={h} className="p-1 border">{row[h]}</td>)}
                 </tr>

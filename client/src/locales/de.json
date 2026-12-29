@@ -47,6 +47,14 @@
     "uploadToServer": "Auf Server hochladen"
   },
   "analysisTools": {
+    "memoryNotice": "Diese große Arbeitsmappe bleibt im Arbeitsspeicher des aktuellen Tabs. Speichern Sie sie im Dashboard, um sie nach dem Neuladen zu behalten.",
+    "loadingWorkbook": "Arbeitsmappe wird geladen…",
+    "fileLoadError": "Die ausgewählte Arbeitsmappe konnte nicht geladen werden. Wählen Sie sie erneut aus.",
+    "workbookSize": "{{rows}} Zeilen · {{columns}} Spalten",
+    "sampledChart": "{{shown}} von {{total}} Datenpunkten werden dargestellt. Statistiken und Histogramme verwenden alle Daten.",
+    "sampledGroups": "{{shown}} von {{total}} Gruppen werden dargestellt. Alle Zeilen wurden berechnet.",
+    "histogramCount": "Das Histogramm enthält alle {{count}} gültigen Zahlen.",
+    "tooManySlices": "Zu viele Kategorien für ein Kreisdiagramm. Gruppieren Sie nach der X-Achse oder wählen Sie eine Spalte mit weniger Kategorien.",
     "statisticsTitle": "Spaltenstatistik",
     "statisticsNote": "Berechnung mit allen gültigen Zahlen der ausgewählten Excel-Spalte.",
     "statisticsColumn": "Statistikspalte",

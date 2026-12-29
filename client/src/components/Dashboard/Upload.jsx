@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
 import * as XLSX from "xlsx";
 import { useLocalFile } from "../../context/LocalFileContext";
+import { useFilesContext } from "../../context/FileContext";
 import FileInput from "../userupload/FileInput";
 import SelectedFileDisplay from "../userupload/SelectedFileDisplay";
 import MessageDisplay from "../userupload/MessageDisplay";
@@ -23,7 +24,8 @@ function Upload() {
   const { token } = useSelector((state) => state.auth);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const { setLocalFile } = useLocalFile();
+  const { localFile, setLocalFile, localFileStorage } = useLocalFile();
+  const { setSelectedFileId, setFileData, fetchFiles } = useFilesContext();
   const [languageKey, setLanguageKey] = useState(0);
 
   useEffect(() => {
@@ -84,20 +86,29 @@ function Upload() {
 
     try {
       setLoading(true);
-      await axios.post(`${BASE_URL}/api/files/upload`, formData, {
+      const { data } = await axios.post(`${BASE_URL}/api/files/upload?metadataOnly=1`, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
           Authorization: `Bearer ${token}`,
         },
       });
-      setLoading(false);
-      alert(t("upload.uploadSuccess"));
+      await fetchFiles();
+      setSelectedFileId(data.file._id);
+      setFileData(null);
+      navigate("/dashboard/analyze");
     } catch (error) {
       console.error(error);
+      alert(error.response?.data?.message || t("upload.uploadFailed"));
+    } finally {
       setLoading(false);
-      alert(t("upload.uploadFailed"));
     }
   };
+
+  function handleAnalyze() {
+    setSelectedFileId("local");
+    setFileData(localFile);
+    navigate("/dashboard/analyze");
+  }
 
   return (
     <AnimatePresence mode="wait">
@@ -177,14 +188,17 @@ function Upload() {
           />
 
           {message.startsWith("✅") && (
-            <UploadButtons
-              custom={0.6}
-              initial="hidden"
-              animate="visible"
-              variants={fadeInUp}
-              onAnalyze={() => navigate("/dashboard/analyze")}
-              onUpload={handleUploadToServer}
-            />
+            <>
+              {localFileStorage === "memory" && <p className="mt-3 text-xs text-[#546E7A]">{t("analysisTools.memoryNotice")}</p>}
+              <UploadButtons
+                custom={0.6}
+                initial="hidden"
+                animate="visible"
+                variants={fadeInUp}
+                onAnalyze={handleAnalyze}
+                onUpload={handleUploadToServer}
+              />
+            </>
           )}
         </motion.form>
       </motion.div>

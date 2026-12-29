@@ -6,7 +6,8 @@ import { Download2DChartButton } from "./ChartDownloadButtons";
 import { fadeInUp } from "../animations/fadeInUp";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { aggregationModes, canChooseChart } from "./chartData";
+import { useMemo } from "react";
+import { aggregationModes, canChooseChart, prepareChartData } from "./chartData";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -26,6 +27,7 @@ export default function Chart2DSection({
 }) {
   const { t } = useTranslation();
   const { token } = useSelector((state) => state.auth);
+  const preparedChart = useMemo(() => prepareChartData(fileData, xAxis, yAxis, chartType, aggregation, histogramBins, t("analysisTools.blank")), [fileData, xAxis, yAxis, chartType, aggregation, histogramBins, t]);
 
   const handlePinChart = async () => {
     try {
@@ -34,7 +36,7 @@ export default function Chart2DSection({
         {
           title: `${t(`analyze.chartTypes.${chartType}`)} ${t("analyze.chart")}`,
           type: chartType,
-          data: fileData,
+          data: { chartSnapshot: preparedChart },
           config: { xAxis, yAxis, aggregation, histogramBins },
           fileName: fileData?.fileName || "Unnamed File",
         },
@@ -115,13 +117,15 @@ export default function Chart2DSection({
               chartType={chartType}
               aggregation={aggregation}
               histogramBins={histogramBins}
+              preparedChart={preparedChart}
             />
           </div>
           <div className="flex flex-wrap gap-4">
             <Download2DChartButton chartRef={chartRef} />
             <button
               onClick={handlePinChart}
-              className="px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition"
+              disabled={!preparedChart || Boolean(preparedChart.error)}
+              className="px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               📌 {t("analyze.pinChart")}
             </button>

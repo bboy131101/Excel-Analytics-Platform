@@ -1,33 +1,41 @@
 import { Bar, Line, Pie, Doughnut, Radar, PolarArea, Scatter, Bubble } from "react-chartjs-2";
 import { useTranslation } from "react-i18next";
-import { canChooseChart, categoricalSeries, getNumericValues, makeHistogram, numericPairs } from "./chartData";
+import { useMemo } from "react";
+import { canChooseChart, prepareChartData } from "./chartData";
 import "./chartjs-setup";
 
 const colors = ["#42A5F5", "#00ACC1", "#7986CB", "#FFA726", "#66BB6A", "#AB47BC", "#EF5350", "#90A4AE"];
 
-function ChartRenderer({ fileData, xAxis, yAxis, chartType, aggregation = "none", histogramBins = 10, isSmall = false }) {
+function ChartRenderer({ fileData, xAxis, yAxis, chartType, aggregation = "none", histogramBins = 10, isSmall = false, preparedChart }) {
   const { t, i18n } = useTranslation();
   const type = chartType === "polarArea" ? "polar" : chartType;
+  const plot = useMemo(() => preparedChart || fileData?.chartSnapshot || prepareChartData(fileData, xAxis, yAxis, type, aggregation, histogramBins, t("analysisTools.blank")), [preparedChart, fileData, xAxis, yAxis, type, aggregation, histogramBins, t]);
   if (!fileData || !canChooseChart(type, xAxis, yAxis)) return null;
-  const rows = fileData.data || [];
+
+  const numberFormat = new Intl.NumberFormat(i18n.language);
+  const chartNote = type === "histogram" ? t("analysisTools.histogramCount", { count: numberFormat.format(plot?.total || 0) })
+    : plot?.displayed < plot?.total ? t(plot.grouped ? "analysisTools.sampledGroups" : "analysisTools.sampledChart", { shown: numberFormat.format(plot.displayed), total: numberFormat.format(plot.total) }) : "";
 
   const chartWrapper = (chartComponent) => (
-    <div className={`${isSmall ? "h-[230px] sm:h-[260px]" : "h-[300px] sm:h-[350px] lg:h-[420px]"} relative w-full min-w-0`}>
-      {chartComponent}
+    <div className="w-full min-w-0">
+      <div className={`${isSmall ? "h-[230px] sm:h-[260px]" : "h-[300px] sm:h-[350px] lg:h-[420px]"} relative w-full min-w-0`}>
+        {chartComponent}
+      </div>
+      {chartNote && <p className="text-xs text-gray-600 mt-2">{chartNote}</p>}
     </div>
   );
   const empty = (message) => <p className="rounded bg-gray-50 p-4 text-sm text-gray-600" role="status">{message}</p>;
   const options = {
     responsive: true,
     maintainAspectRatio: false,
+    animation: false,
     plugins: { legend: { position: "top" } },
   };
+  if (plot?.error) return empty(t(`analysisTools.${plot.error}`, { column: yAxis || xAxis }));
 
   if (type === "histogram") {
     const column = yAxis || xAxis;
-    const values = getNumericValues(rows, column);
-    if (!values.length) return empty(t("analysisTools.noHistogramData", { column }));
-    const bins = makeHistogram(values, histogramBins);
+    const { bins } = plot;
     const format = new Intl.NumberFormat(i18n.language, { maximumSignificantDigits: 8 });
     const labels = bins.map(({ start, end }, index) => start === end ? format.format(start) : `[${format.format(start)}, ${format.format(end)}${index === bins.length - 1 ? "]" : ")"}`);
     return chartWrapper(<Bar data={{ labels, datasets: [{
@@ -40,8 +48,7 @@ function ChartRenderer({ fileData, xAxis, yAxis, chartType, aggregation = "none"
   }
 
   if (type === "scatter" || type === "bubble") {
-    const points = numericPairs(rows, xAxis, yAxis);
-    if (!points.length) return empty(t("analysisTools.numericAxesRequired"));
+    const { points } = plot;
     const data = { datasets: [{
       label: `${yAxis} vs ${xAxis}`,
       data: type === "bubble" ? points.map((point) => ({ ...point, r: 5 })) : points,
@@ -54,13 +61,8 @@ function ChartRenderer({ fileData, xAxis, yAxis, chartType, aggregation = "none"
     return chartWrapper(type === "bubble" ? <Bubble data={data} options={xyOptions} /> : <Scatter data={data} options={xyOptions} />);
   }
 
-  const { labels, values } = categoricalSeries(rows, xAxis, yAxis, aggregation, t("analysisTools.blank"));
-  const validValues = values.filter(Number.isFinite);
-  if (!validValues.length) return empty(t("analysisTools.noNumericValues", { column: yAxis }));
+  const { labels, values } = plot;
   const isProportion = ["pie", "doughnut", "polar", "funnel"].includes(type);
-  if (isProportion && (validValues.some((value) => value < 0) || !validValues.some((value) => value > 0))) {
-    return empty(t("analysisTools.positiveValuesRequired"));
-  }
 
   const label = aggregation === "none" ? `${yAxis} by ${xAxis}` : `${t(`analysisTools.aggregationModes.${aggregation}`)}: ${yAxis} by ${xAxis}`;
   const data = { labels, datasets: [{
@@ -88,15 +90,8 @@ function ChartRenderer({ fileData, xAxis, yAxis, chartType, aggregation = "none"
       y: { title: { display: true, text: xAxis } },
     } }} />);
     case "waterfall": {
-      let runningTotal = 0;
-      const intervals = values.map((value) => {
-        if (value === null) return null;
-        const start = runningTotal;
-        runningTotal += value;
-        return [start, runningTotal];
-      });
       return chartWrapper(<Bar data={{ labels, datasets: [{
-        label, data: intervals, backgroundColor: values.map((value) => value < 0 ? "#EF5350" : "#42A5F5"),
+        label, data: plot.intervals, backgroundColor: values.map((value) => value < 0 ? "#EF5350" : "#42A5F5"),
       }] }} options={{ ...xyOptions, plugins: { legend: { display: false } } }} />);
     }
     default: return chartWrapper(<Bar data={data} options={xyOptions} />);

@@ -17,6 +17,7 @@ const fileUploadSchema = new mongoose.Schema(
         type: Object,
       },
     ],
+    dataCompressed: { type: Buffer, select: false },
   },
   { timestamps: true }
 );

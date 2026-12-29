@@ -11,6 +11,8 @@ export const FileProvider = ({ children }) => {
   const [files, setFiles] = useState([]);
   const [selectedFileId, setSelectedFileId] = useState("");
   const [fileData, setFileData] = useState(null);
+  const [fileLoading, setFileLoading] = useState(false);
+  const [fileError, setFileError] = useState(false);
 
   const fetchFiles = useCallback(async () => {
     if (!token) return;
@@ -30,13 +32,19 @@ export const FileProvider = ({ children }) => {
 
   // Fetch data for selected file
   useEffect(() => {
+    setFileError(false);
     if (!selectedFileId || !token) {
       setFileData(null);
+      setFileLoading(false);
       return;
     }
-    if (selectedFileId === "local") return;
+    if (selectedFileId === "local") {
+      setFileLoading(false);
+      return;
+    }
     const controller = new AbortController();
     setFileData(null);
+    setFileLoading(true);
     const fetchData = async () => {
       try {
         const res = await axios.get(`${BASE_URL}/api/files/${selectedFileId}`, {
@@ -45,7 +53,12 @@ export const FileProvider = ({ children }) => {
         });
         setFileData(res.data);
       } catch (err) {
-        if (!axios.isCancel(err)) console.error("Failed to fetch file data", err);
+        if (!axios.isCancel(err)) {
+          console.error("Failed to fetch file data", err);
+          setFileError(true);
+        }
+      } finally {
+        if (!controller.signal.aborted) setFileLoading(false);
       }
     };
     fetchData();
@@ -54,7 +67,7 @@ export const FileProvider = ({ children }) => {
 
   return (
     <FileContext.Provider
-      value={{ files, selectedFileId, setSelectedFileId, fileData, setFileData, fetchFiles, }}
+      value={{ files, selectedFileId, setSelectedFileId, fileData, setFileData, fetchFiles, fileLoading, fileError }}
     >
       {children}
     </FileContext.Provider>

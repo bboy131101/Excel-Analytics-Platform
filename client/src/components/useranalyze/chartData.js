@@ -113,3 +113,62 @@ export function makeHistogram(values, requestedBins = 10) {
 export function canChooseChart(type, xAxis, yAxis) {
   return type === "histogram" ? Boolean(yAxis || xAxis) : type !== "none" && Boolean(xAxis && yAxis);
 }
+
+function displayIndices(length, limit) {
+  const count = Math.min(length, limit);
+  if (count <= 1) return count ? [0] : [];
+  return Array.from({ length: count }, (_, index) => Math.round(index * (length - 1) / (count - 1)));
+}
+
+export function sampleEvenly(items, limit) {
+  return displayIndices(items.length, limit).map((index) => items[index]);
+}
+
+export function prepareChartData(fileData, xAxis, yAxis, chartType, aggregation = "none", histogramBins = 10, blankLabel = "(Blank)") {
+  const type = chartType === "polarArea" ? "polar" : chartType;
+  if (!canChooseChart(type, xAxis, yAxis)) return null;
+  const rows = fileData?.data || [];
+
+  if (type === "histogram") {
+    const values = getNumericValues(rows, yAxis || xAxis);
+    if (!values.length) return { error: "noHistogramData" };
+    return { bins: makeHistogram(values, histogramBins), total: values.length };
+  }
+
+  if (type === "scatter" || type === "bubble") {
+    const points = numericPairs(rows, xAxis, yAxis);
+    if (!points.length) return { error: "numericAxesRequired" };
+    const sample = sampleEvenly(points, 1500);
+    return { points: sample, total: points.length, displayed: sample.length };
+  }
+
+  const { labels, values } = categoricalSeries(rows, xAxis, yAxis, aggregation, blankLabel);
+  const validValues = values.filter(Number.isFinite);
+  if (!validValues.length) return { error: "noNumericValues" };
+  const proportional = ["pie", "doughnut", "polar"].includes(type);
+  if ((proportional || type === "funnel") && (validValues.some((value) => value < 0) || !validValues.some((value) => value > 0))) {
+    return { error: "positiveValuesRequired" };
+  }
+  if (proportional && labels.length > 40) return { error: "tooManySlices" };
+
+  const limit = type === "radar" || type === "funnel" ? 40 : 300;
+  const indices = displayIndices(labels.length, limit);
+  const plot = {
+    labels: indices.map((index) => labels[index]),
+    values: indices.map((index) => values[index]),
+    total: labels.length,
+    displayed: indices.length,
+    grouped: aggregation !== "none",
+  };
+  if (type === "waterfall") {
+    let runningTotal = 0;
+    const intervals = values.map((value) => {
+      if (!Number.isFinite(value)) return null;
+      const start = runningTotal;
+      runningTotal += value;
+      return [start, runningTotal];
+    });
+    plot.intervals = indices.map((index) => intervals[index]);
+  }
+  return plot;
+}

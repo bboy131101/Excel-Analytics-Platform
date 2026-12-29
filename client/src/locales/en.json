@@ -47,6 +47,14 @@
     "uploadToServer": "Upload to server"
   },
   "analysisTools": {
+    "memoryNotice": "This large workbook is kept in memory for the current tab. Save it to the dashboard to keep it after a reload.",
+    "loadingWorkbook": "Loading workbook…",
+    "fileLoadError": "Unable to load the selected workbook. Please select it again.",
+    "workbookSize": "{{rows}} rows · {{columns}} columns",
+    "sampledChart": "Showing {{shown}} of {{total}} data points for performance. Statistics and histograms use the full dataset.",
+    "sampledGroups": "Showing {{shown}} of {{total}} groups. Calculations used every row.",
+    "histogramCount": "Histogram includes all {{count}} valid numeric values.",
+    "tooManySlices": "Too many categories for a pie-style chart. Group the data by the X axis or select a column with fewer categories.",
     "statisticsTitle": "Column statistics",
     "statisticsNote": "Calculations use all valid numeric values in the selected Excel column.",
     "statisticsColumn": "Statistics column",

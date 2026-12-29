@@ -47,6 +47,14 @@
     "uploadToServer": "Télécharger sur le serveur"
   },
   "analysisTools": {
+    "memoryNotice": "Ce classeur volumineux reste en mémoire dans l’onglet actuel. Enregistrez-le dans le tableau de bord pour le conserver après rechargement.",
+    "loadingWorkbook": "Chargement du classeur…",
+    "fileLoadError": "Impossible de charger le classeur sélectionné. Sélectionnez-le à nouveau.",
+    "workbookSize": "{{rows}} lignes · {{columns}} colonnes",
+    "sampledChart": "{{shown}} points sur {{total}} sont affichés. Les statistiques et les histogrammes utilisent toutes les données.",
+    "sampledGroups": "{{shown}} groupes sur {{total}} sont affichés. Toutes les lignes ont été utilisées.",
+    "histogramCount": "L’histogramme inclut les {{count}} valeurs numériques valides.",
+    "tooManySlices": "Trop de catégories pour un graphique circulaire. Regroupez selon l’axe X ou choisissez une colonne avec moins de catégories.",
     "statisticsTitle": "Statistiques de colonne",
     "statisticsNote": "Les calculs utilisent toutes les valeurs numériques valides de la colonne Excel sélectionnée.",
     "statisticsColumn": "Colonne statistique",

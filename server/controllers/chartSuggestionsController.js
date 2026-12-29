@@ -3,7 +3,7 @@ import { detectDataType, suggestChart } from '../utils/chartUtils.js';
 
 export const suggestChartType = async (req, res) => {
   try {
-    const { headers, xAxis, yAxis, sampleData, language } = req.body;
+    const { headers, xAxis, yAxis, sampleData, language, localOnly } = req.body;
 
     if (!headers || !xAxis || !yAxis || !sampleData) {
       return res.status(400).json({ error: 'Missing required fields' });
@@ -43,26 +43,28 @@ Avoid any explanation — just output valid JSON.
 `;
 
     // Use Gemini to generate chart suggestion
-    try {
-      const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
-      const result = await model.generateContent(prompt);
-      const responseText = await result.response.text();
+    if (!localOnly && process.env.GEMINI_API_KEY) {
+      try {
+        const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+        const result = await model.generateContent(prompt);
+        const responseText = await result.response.text();
 
-      // Try to extract the JSON object from response
-      const match = responseText.match(/\{[\s\S]*\}/);
-      if (match) {
-        const suggestion = JSON.parse(match[0]);
-        if (suggestion.xAxis && suggestion.yAxis && suggestion.chartType) {
-          return res.json({
-            ...suggestion,
-            source: "gemini",
-          });
+        // Try to extract the JSON object from response
+        const match = responseText.match(/\{[\s\S]*\}/);
+        if (match) {
+          const suggestion = JSON.parse(match[0]);
+          if (suggestion.xAxis && suggestion.yAxis && suggestion.chartType) {
+            return res.json({
+              ...suggestion,
+              source: "gemini",
+            });
+          }
         }
-      }
 
-      console.warn("Gemini response malformed. Falling back to manual method.");
-    } catch (geminiError) {
-      console.warn("Gemini suggestion failed:", geminiError.message);
+        console.warn("Gemini response malformed. Falling back to manual method.");
+      } catch (geminiError) {
+        console.warn("Gemini suggestion failed:", geminiError.message);
+      }
     }
 
     // Fallback using traditional logic
@@ -73,7 +75,8 @@ Avoid any explanation — just output valid JSON.
     return res.json({
       xAxis,
       yAxis,
-      chartType: fallbackSuggestion.chartType,
+      chartType: fallbackSuggestion.suggestedChart,
+      alternatives: fallbackSuggestion.alternatives,
       source: "fallback",
     });
 

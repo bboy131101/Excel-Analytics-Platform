@@ -1,34 +1,16 @@
 import { createContext, useState, useContext, useEffect } from "react";
-import CryptoJS from "crypto-js";
+import { getSessionStorage, persistLocalFile, restoreLocalFile } from "./localFileStorage";
 
 const LocalFileContext = createContext();
-const SECRET = "sheetSenseSecretKey";
-
 export const LocalFileProvider = ({ children }) => {
-  const [localFile, setLocalFile] = useState(null);
+  const [localFile, setLocalFile] = useState(() => restoreLocalFile(getSessionStorage()));
+  const [localFileStorage, setLocalFileStorage] = useState(() => localFile ? "session" : "none");
 
   useEffect(() => {
-  const encrypted = sessionStorage.getItem("localFile");
-  if (encrypted) {
-    const bytes = CryptoJS.AES.decrypt(encrypted, SECRET);
-    const decrypted = JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
-    setLocalFile(decrypted);
-  }
-}, []);
-
-useEffect(() => {
-  if (localFile) {
-    const encrypted = CryptoJS.AES.encrypt(
-      JSON.stringify(localFile),
-      SECRET
-    ).toString();
-    sessionStorage.setItem("localFile", encrypted);
-  } else {
-    sessionStorage.removeItem("localFile");
-  }
-}, [localFile]);
+    setLocalFileStorage(persistLocalFile(getSessionStorage(), localFile));
+  }, [localFile]);
   return (
-    <LocalFileContext.Provider value={{ localFile, setLocalFile }}>
+    <LocalFileContext.Provider value={{ localFile, setLocalFile, localFileStorage }}>
       {children}
     </LocalFileContext.Provider>
   );

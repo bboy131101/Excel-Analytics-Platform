@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
-export default function BestSuggestion({ fileData }) {
+export default function BestSuggestion({ fileData, localOnly = false }) {
   const [suggestion, setSuggestion] = useState(null);
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetchSuggestion = async () => {
       if (
         !fileData ||
@@ -28,22 +29,25 @@ export default function BestSuggestion({ fileData }) {
           xAxis,
           yAxis,
           sampleData,
-        });
+          localOnly,
+        }, { signal: controller.signal });
 
         setSuggestion({
           suggestedChart: response.data.chartType,
           alternatives: response.data.alternatives,
-          xAxis,
-          yAxis,
+          xAxis: response.data.xAxis || xAxis,
+          yAxis: response.data.yAxis || yAxis,
         });
       } catch (error) {
+        if (axios.isCancel(error)) return;
         console.error("Error fetching chart suggestion:", error);
         setSuggestion(null);
       }
     };
 
     fetchSuggestion();
-  }, [fileData]);
+    return () => controller.abort();
+  }, [fileData, localOnly]);
 
   if (!suggestion) return null;
 

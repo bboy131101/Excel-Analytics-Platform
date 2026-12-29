@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { categoricalSeries, columnStatistics, getFileColumns, getNumericColumns, getNumericValues, makeHistogram, numericPairs, numericValue } from "./chartData.js";
+import { categoricalSeries, columnStatistics, getFileColumns, getNumericColumns, getNumericValues, makeHistogram, numericPairs, numericValue, prepareChartData } from "./chartData.js";
 
 test("numeric values distinguish zeros, valid numeric text and missing or invalid cells", () => {
   assert.equal(numericValue(0), 0);
@@ -42,4 +42,20 @@ test("axes cover columns appearing later in the file and scatter points require 
   assert.deepEqual(getFileColumns(file), ["Name", "X", "Y"]);
   assert.deepEqual(getNumericColumns(file), ["X", "Y"]);
   assert.deepEqual(numericPairs(file.data, "X", "Y"), [{ x: 4, y: 5 }]);
+});
+
+test("large raw charts are bounded while grouped charts, histograms and waterfall totals use all rows", () => {
+  const file = { data: Array.from({ length: 5000 }, (_, index) => ({ category: index % 2 ? "A" : "B", index, value: 2 })) };
+  const bar = prepareChartData(file, "index", "value", "bar");
+  assert.equal(bar.displayed, 300);
+  assert.equal(bar.total, 5000);
+  assert.equal(bar.labels.at(-1), "4999");
+  const grouped = prepareChartData(file, "category", "value", "bar", "sum");
+  assert.deepEqual(grouped.values, [5000, 5000]);
+  const histogram = prepareChartData(file, "", "value", "histogram");
+  assert.equal(histogram.bins.reduce((sum, bin) => sum + bin.count, 0), 5000);
+  const waterfall = prepareChartData(file, "index", "value", "waterfall");
+  assert.deepEqual(waterfall.intervals.at(-1), [9998, 10000]);
+  assert.equal(prepareChartData(file, "index", "value", "pie").error, "tooManySlices");
+  assert.equal(prepareChartData(file, "index", "value", "scatter").points.length, 1500);
 });

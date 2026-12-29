@@ -47,6 +47,14 @@
     "uploadToServer": "Subir al servidor"
   },
   "analysisTools": {
+    "memoryNotice": "Este libro grande permanece en la memoria de la pestaña actual. Guárdelo en el panel para conservarlo tras recargar.",
+    "loadingWorkbook": "Cargando el libro…",
+    "fileLoadError": "No se pudo cargar el libro seleccionado. Selecciónelo de nuevo.",
+    "workbookSize": "{{rows}} filas · {{columns}} columnas",
+    "sampledChart": "Se muestran {{shown}} de {{total}} puntos por rendimiento. Las estadísticas y los histogramas usan todos los datos.",
+    "sampledGroups": "Se muestran {{shown}} de {{total}} grupos. Los cálculos usaron todas las filas.",
+    "histogramCount": "El histograma incluye los {{count}} valores numéricos válidos.",
+    "tooManySlices": "Demasiadas categorías para un gráfico circular. Agrupe por el eje X o elija una columna con menos categorías.",
     "statisticsTitle": "Estadísticas de columna",
     "statisticsNote": "Los cálculos usan todos los valores numéricos válidos de la columna de Excel seleccionada.",
     "statisticsColumn": "Columna de estadísticas",

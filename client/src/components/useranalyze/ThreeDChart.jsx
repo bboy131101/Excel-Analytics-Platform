@@ -1,8 +1,6 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
-import { FontLoader } from "three/examples/jsm/loaders/FontLoader";
-import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry";
 
 function ThreeDChart({
   fileData,
@@ -61,14 +59,13 @@ function ThreeDChart({
 
     // Data
     const values = fileData.data.map((r) => Number(r[yAxis]));
-    const labels = fileData.data.map((r) => r[xAxis]);
-    const maxVal = Math.max(...values);
+    const maxVal = Math.max(1, ...values.map(Math.abs));
     const barW = 1;
     const gap = 0.5;
 
     // Color gradient function
     const getColor = (val) => {
-      const t = val / maxVal;
+      const t = Math.min(1, Math.max(0, val / maxVal));
       return new THREE.Color().setHSL(0.6 * (1 - t), 0.7, 0.5);
     };
 
@@ -96,7 +93,7 @@ function ThreeDChart({
     if (selected3DChartType === "bar3d") {
       values.forEach((val, i) => {
         const h = (val / maxVal) * 10;
-        const geo = new THREE.BoxGeometry(barW, h, barW);
+        const geo = new THREE.BoxGeometry(barW, Math.abs(h), barW);
         const mat = new THREE.MeshStandardMaterial({
           color: getColor(val),
           metalness: 0.3,
@@ -164,8 +161,9 @@ function ThreeDChart({
             
 
     // Animate
+    let animationFrame;
     const animate = () => {
-      requestAnimationFrame(animate);
+      animationFrame = requestAnimationFrame(animate);
       controls.update();
       renderer.render(scene, camera);
     };
@@ -173,10 +171,18 @@ function ThreeDChart({
 
     // Cleanup
     return () => {
+      cancelAnimationFrame(animationFrame);
+      controls.dispose();
+      scene.traverse((object) => {
+        object.geometry?.dispose();
+        if (Array.isArray(object.material)) object.material.forEach((material) => material.dispose());
+        else object.material?.dispose();
+      });
       renderer.dispose();
       container.removeChild(renderer.domElement);
+      if (canvasRef?.current === renderer.domElement) canvasRef.current = null;
     };
-  }, [fileData, xAxis, yAxis, selected3DChartType]);
+  }, [fileData, xAxis, yAxis, selected3DChartType, canvasRef]);
 
   return <div ref={mountRef} style={{ width: "100%", height: "400px" }} />;
 }
